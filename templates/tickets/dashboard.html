@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="dashboard-controls">
+    <h1>Technician Dashboard</h1>
+    <form action="{% url 'toggle_shift' %}" method="POST">
+        {% csrf_token %}
+        {% if user.profile.is_on_shift %}
+            <button type="submit" class="btn-toggle on">Clock Out (On Shift)</button>
+        {% else %}
+            <button type="submit" class="btn-toggle off">Clock In (Study Mode)</button>
+        {% endif %}
+    </form>
+</div>
+
+<div class="queue-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Station</th>
+                <th>Description</th>
+                <th>Time</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ticket in tickets %}
+            <tr>
+                <td class="station-cell">{{ ticket.workstation_id }}</td>
+                <td class="desc-cell">{{ ticket.description|truncatechars:60 }}</td>
+                <td>{{ ticket.created_at|timesince }} ago</td>
+                <td>
+                    <a href="{% url 'resolve_ticket' ticket.id %}" class="btn-sm">Resolve</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="empty-msg">The queue is empty. Good time for school work!</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

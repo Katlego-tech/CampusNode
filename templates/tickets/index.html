@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+    <h1>How can we help today?</h1>
+    <p>Submit your issue and our AI will provide instant troubleshooting.</p>
+</section>
+
+<div class="card triage-card">
+    <form method="POST">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="workstation_id">Workstation ID</label>
+            <input type="text" name="workstation_id" id="workstation_id" placeholder="e.g. LAB-02-PC14" required>
+        </div>
+        <div class="form-group">
+            <label for="email">Campus Email</label>
+            <input type="email" name="email" id="email" value="{{ user.email }}" placeholder="student@campus.edu" required>
+        </div>
+        <div class="form-group">
+            <label for="description">Describe the issue</label>
+            <textarea name="description" id="description" rows="4" placeholder="Example: My monitor keeps flickering..." required></textarea>
+        </div>
+        <button type="submit" class="btn-primary">Request Triage</button>
+    </form>
+</div>
+{% endblock %}

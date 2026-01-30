@@ -1,0 +1,49 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusNode | IT Support</title>
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <a href="{% url 'home' %}" class="logo">CampusNode</a>
+            {% if any_techs_online %}
+                <span class="badge online">● Technicians Active</span>
+            {% else %}
+                <span class="badge offline">● AI Automated Mode</span>
+            {% endif %}
+        </div>
+        <div class="nav-links">
+            {% if user.is_authenticated %}
+                {% if user.groups.all.0.name == 'Technicians' or user.is_superuser %}
+                    <a href="{% url 'dashboard' %}" class="nav-item">Queue</a>
+                {% endif %}
+                <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="nav-link-btn">Logout ({{ user.username }})</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn-outline">Team Login</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    {% if not any_techs_online %}
+    <div class="study-mode-banner">
+        <strong>Notice:</strong> The IT team is currently in a study block. AI will assist with software; hardware issues will be queued for the next shift.
+    </div>
+    {% endif %}
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 CampusNode IT Support | Built for Students, by Students</p>
+    </footer>
+</body>
+</html>

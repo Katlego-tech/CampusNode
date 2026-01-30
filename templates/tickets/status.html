@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card status-card">
+    <header class="status-header">
+        <h2>Triage Result: #{{ ticket.id }}</h2>
+        <span class="status-tag {{ ticket.status|lower }}">{{ ticket.get_status_display }}</span>
+    </header>
+
+    <div class="ai-box">
+        <h3><span class="ai-icon">✨</span> CampusNode AI says:</h3>
+        <p>{{ ticket.ai_response|linebreaksbr }}</p>
+    </div>
+
+    {% if ticket.status == 'OPEN' %}
+    <div class="escalation-alert">
+        <p><strong>Escalated:</strong> Since this requires physical intervention, a technician has been alerted to <strong>{{ ticket.workstation_id }}</strong>.</p>
+    </div>
+    {% endif %}
+
+    <div class="action-footer">
+        <a href="{% url 'home' %}" class="btn-outline">Back to Home</a>
+    </div>
+</div>
+{% endblock %}
