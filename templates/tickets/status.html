@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load markdown_extras %}
 {% block content %}
 <div class="card status-card">
     <header class="status-header">
@@ -6,14 +7,23 @@
         <span class="status-tag {{ ticket.status|lower }}">{{ ticket.get_status_display }}</span>
     </header>
 
+    <div class="description-box">
+        <strong>Your Issue:</strong>
+        <p>{{ ticket.description }}</p>
+    </div>
+
     <div class="ai-box">
         <h3><span class="ai-icon">✨</span> CampusNode AI says:</h3>
-        <p>{{ ticket.ai_response|linebreaksbr }}</p>
+        <div class="markdown-content">
+            {{ ticket.ai_response|markdown|safe }}
+        </div>
     </div>
 
     {% if ticket.status == 'OPEN' %}
     <div class="escalation-alert">
-        <p><strong>Escalated:</strong> Since this requires physical intervention, a technician has been alerted to <strong>{{ ticket.workstation_id }}</strong>.</p>
+        <p><strong>Escalated:</strong> Since this requires physical intervention, a technician has been alerted to
+            <strong>{{ ticket.workstation_id }}</strong>.
+        </p>
     </div>
     {% endif %}
 

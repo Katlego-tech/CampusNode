@@ -1,6 +1,21 @@
 from asgiref.sync import async_to_sync, sync_to_async
 from .models import Profile
+from .views import is_tech, is_supervisor
 
+def user_permissions(request):
+    """
+    Adds permission flags to all templates.
+    """
+    if not request.user.is_authenticated:
+        return {
+            'is_tech': False,
+            'is_supervisor': False
+        }
+    
+    return {
+        'is_tech': is_tech(request.user),
+        'is_supervisor': is_supervisor(request.user)
+    }
 
 def shift_status(request):
     """

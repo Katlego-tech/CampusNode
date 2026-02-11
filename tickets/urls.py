@@ -15,5 +15,8 @@ urlpatterns = [
     path('shift/toggle/', views.toggle_shift, name='toggle_shift'),
     path('ticket/<int:ticket_id>/resolve/', views.resolve_ticket, name='resolve_ticket'),
     path('register/', views.register, name='register'),
-
+    path('api/chat/', views.chat_api, name='chat_api'),
+    path('onboarding/', views.onboard, name='onboard'),
+    path('generate-invite/', views.create_invite, name='create_invite'),
+    path('offboard/<int:user_id>/', views.offboard_technician, name='offboard_technician'),
 ]

@@ -1,40 +1,46 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CampusNode | IT Support</title>
     <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/chatbot.css' %}">
+    {% block extra_css %}{% endblock %}
 </head>
+
 <body>
     <nav class="navbar">
         <div class="nav-brand">
             <a href="{% url 'home' %}" class="logo">CampusNode</a>
             {% if any_techs_online %}
-                <span class="badge online">● Technicians Active</span>
+            <span class="badge online">● Technicians Active</span>
             {% else %}
-                <span class="badge offline">● AI Automated Mode</span>
+            <span class="badge offline">● AI Automated Mode</span>
             {% endif %}
         </div>
         <div class="nav-links">
             {% if user.is_authenticated %}
-                {% if user.groups.all.0.name == 'Technicians' or user.is_superuser %}
-                    <a href="{% url 'dashboard' %}" class="nav-item">Queue</a>
-                {% endif %}
-                <form action="{% url 'logout' %}" method="post" style="display:inline;">
-                    {% csrf_token %}
-                    <button type="submit" class="nav-link-btn">Logout ({{ user.username }})</button>
-                </form>
+            {% if is_tech %}
+            <a href="{% url 'dashboard' %}" class="btn-primary"
+                style="font-size: 0.8rem; padding: 0.5rem 1rem;">Queue</a>
+            {% endif %}
+            <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn-logout">Logout</button>
+            </form>
             {% else %}
-                <a href="{% url 'login' %}" class="btn-outline">Team Login</a>
+            <a href="{% url 'login' %}" class="btn-outline">Team Login</a>
             {% endif %}
         </div>
     </nav>
 
     {% if not any_techs_online %}
     <div class="study-mode-banner">
-        <strong>Notice:</strong> The IT team is currently in a study block. AI will assist with software; hardware issues will be queued for the next shift.
+        <strong>Notice:</strong> The IT team is currently in a study block. AI will assist with software; hardware
+        issues will be queued for the next shift.
     </div>
     {% endif %}
 
@@ -45,5 +51,33 @@
     <footer class="footer">
         <p>&copy; 2026 CampusNode IT Support | Built for Students, by Students</p>
     </footer>
+    <!-- Chatbot Sidebar -->
+    <button id="chatbot-toggle-btn" class="chatbot-toggle-btn" title="Open AI Chat">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
+        </svg>
+    </button>
+
+    <aside id="chatbot-sidebar" class="collapsed">
+        <div class="chatbot-header">
+            <span class="chatbot-title">CampusNode AI Assistant</span>
+            <button id="chatbot-close-btn" class="chatbot-close-btn" title="Close">×</button>
+        </div>
+        <div class="chatbot-messages">
+            <div class="message bot">
+                Hi there! I can help you find software or answer basic questions. How can I assist you today?
+            </div>
+        </div>
+        <div class="chatbot-input-area">
+            <input type="text" id="chat-input" class="chatbot-input" placeholder="Type a message...">
+            <button id="chatbot-send-btn" class="chatbot-send-btn">Send</button>
+        </div>
+    </aside>
+
+    <script>
+        window.IS_TECHNICIAN = "{{ is_tech|yesno:'true,false' }}" === "true";
+    </script>
+    <script src="{% static 'js/chatbot.js' %}?v=4"></script>
 </body>
+
 </html>

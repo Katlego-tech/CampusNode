@@ -71,3 +71,58 @@ def create_user_profile(sender, instance, created, **kwargs):
 @receiver(post_save, sender=User)
 def save_user_profile(sender, instance, **kwargs):
     instance.profile.save()
+
+
+# --- CHATBOT MEMORY ---
+import uuid
+
+class ChatSession(models.Model):
+    """
+    Tracks a conversation session with the AI.
+    Used for context window management and history.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    is_active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return f"Session {str(self.id)[:8]}..."
+
+
+class ChatMessage(models.Model):
+    """
+    Individual messages within a chat session.
+    """
+    ROLE_CHOICES = [
+        ('user', 'User'),
+        ('assistant', 'Assistant'),
+        ('system', 'System'),
+    ]
+
+    session = models.ForeignKey(ChatSession, on_delete=models.CASCADE, related_name='messages')
+    role = models.CharField(max_length=20, choices=ROLE_CHOICES)
+    content = models.TextField()
+    timestamp = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['timestamp']
+
+    def __str__(self):
+        return f"{self.role}: {self.content[:50]}..."
+
+
+# --- TECHNICIAN ONBOARDING ---
+
+class TechnicianInvite(models.Model):
+    """
+    Invitation codes for onboarding new support staff.
+    """
+    code = models.CharField(max_length=50, unique=True, default=uuid.uuid4)
+    created_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name='created_invites')
+    is_used = models.BooleanField(default=False)
+    used_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='used_invite')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Invite {self.code} ({'USED' if self.is_used else 'ACTIVE'})"

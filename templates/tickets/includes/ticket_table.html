@@ -1,0 +1,115 @@
+{% load markdown_extras %}
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Details</th>
+            <th>AI Analysis</th>
+            <th>Time</th>
+            {% if show_actions %}<th>Actions</th>{% endif %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for ticket in tickets %}
+        <tr>
+            <td class="id-cell">#{{ ticket.id }}</td>
+            <td class="desc-cell">
+                <div class="meta">
+                    <strong>{{ ticket.workstation_id }}</strong>
+                    <span class="email">{{ ticket.student_email }}</span>
+                </div>
+                <p class="issue">{{ ticket.description|truncatechars:80 }}</p>
+                <span class="status-tag {{ ticket.status|lower }}">{{ ticket.get_status_display }}</span>
+            </td>
+            <td class="ai-cell">
+                <div class="ai-suggestion">
+                    {{ ticket.ai_response|markdown|truncatewords_html:30|safe }}
+                </div>
+            </td>
+            <td class="time-cell">{{ ticket.created_at|timesince }} ago</td>
+            {% if show_actions %}
+            <td class="action-cell">
+                <a href="{% url 'resolve_ticket' ticket.id %}" class="btn-action">Resolve</a>
+            </td>
+            {% endif %}
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="{% if show_actions %}5{% else %}4{% endif %}" class="empty-msg">No tickets found in this
+                category.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<style>
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .data-table th,
+    .data-table td {
+        padding: 1rem;
+        text-align: left;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: top;
+    }
+
+    .data-table th {
+        background: #f8fafc;
+        font-weight: 600;
+        color: #475569;
+    }
+
+    .id-cell {
+        font-family: monospace;
+        font-weight: bold;
+        color: #64748b;
+    }
+
+    .desc-cell .meta {
+        display: flex;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+        color: #64748b;
+        margin-bottom: 0.25rem;
+    }
+
+    .desc-cell .issue {
+        margin: 0;
+        font-weight: 500;
+        color: #1e293b;
+    }
+
+    .ai-cell {
+        width: 35%;
+        background: #fdfbf7;
+        border-left: 2px solid #fbbf24;
+    }
+
+    .ai-suggestion {
+        font-size: 0.9rem;
+        color: #4b5563;
+    }
+
+    .ai-suggestion ul {
+        padding-left: 1.2rem;
+        margin: 0.5rem 0;
+    }
+
+    .btn-action {
+        display: inline-block;
+        padding: 0.4rem 0.8rem;
+        background: var(--primary);
+        color: white;
+        text-decoration: none;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        transition: background 0.2s;
+    }
+
+    .btn-action:hover {
+        background: var(--primary-dark);
+    }
+</style>

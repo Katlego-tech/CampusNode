@@ -1,43 +1,33 @@
 {% extends "base.html" %}
-{% block content %}
-<div class="dashboard-controls">
-    <h1>Technician Dashboard</h1>
-    <form action="{% url 'toggle_shift' %}" method="POST">
-        {% csrf_token %}
-        {% if user.profile.is_on_shift %}
-            <button type="submit" class="btn-toggle on">Clock Out (On Shift)</button>
-        {% else %}
-            <button type="submit" class="btn-toggle off">Clock In (Study Mode)</button>
-        {% endif %}
-    </form>
-</div>
 
-<div class="queue-container">
-    <table class="data-table">
-        <thead>
-            <tr>
-                <th>Station</th>
-                <th>Description</th>
-                <th>Time</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for ticket in tickets %}
-            <tr>
-                <td class="station-cell">{{ ticket.workstation_id }}</td>
-                <td class="desc-cell">{{ ticket.description|truncatechars:60 }}</td>
-                <td>{{ ticket.created_at|timesince }} ago</td>
-                <td>
-                    <a href="{% url 'resolve_ticket' ticket.id %}" class="btn-sm">Resolve</a>
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="4" class="empty-msg">The queue is empty. Good time for school work!</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+{% block content %}
+<div class="resolve-container"
+    style="max-width: 600px; margin: 2rem auto; background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+    <h1>Resolve Ticket #{{ ticket.id }}</h1>
+
+    <div class="ticket-details" style="margin-bottom: 2rem; padding: 1rem; background: #f8fafc; border-radius: 8px;">
+        <p><strong>Workstation:</strong> {{ ticket.workstation_id }}</p>
+        <p><strong>Student:</strong> {{ ticket.student_email }}</p>
+        <p><strong>Issue:</strong> {{ ticket.description }}</p>
+        <p><strong>AI Analysis:</strong> {{ ticket.ai_response }}</p>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label for="notes" style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Resolution Notes</label>
+            <textarea name="notes" id="notes" rows="4"
+                style="width: 100%; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px;"
+                placeholder="What did you do to fix it?" required></textarea>
+        </div>
+
+        <div class="form-actions" style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn-primary"
+                style="background: #22c55e; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">Close
+                Ticket</button>
+            <a href="{% url 'dashboard' %}" class="btn-secondary"
+                style="padding: 0.75rem 1.5rem; color: #64748b; text-decoration: none;">Cancel</a>
+        </div>
+    </form>
 </div>
 {% endblock %}
