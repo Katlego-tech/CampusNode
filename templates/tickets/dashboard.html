@@ -17,297 +17,295 @@
     </div>
 
     <div class="dashboard-actions">
-        <div class="dashboard-actions">
-            <form action="{% url 'toggle_shift' %}" method="POST" class="shift-form">
-                {% csrf_token %}
-                {% if on_shift %}
-                <button type="submit" class="btn-toggle end-shift">End Shift</button>
-                {% else %}
-                <button type="submit" class="btn-toggle start-shift">Begin Shift</button>
-                {% endif %}
-            </form>
-        </div>
+        <form action="{% url 'toggle_shift' %}" method="POST" class="shift-form">
+            {% csrf_token %}
+            {% if on_shift %}
+            <button type="submit" class="btn-toggle end-shift">End Shift</button>
+            {% else %}
+            <button type="submit" class="btn-toggle start-shift">Begin Shift</button>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="dashboard-tabs">
+    <input type="radio" id="tab-active" name="dashboard-tabs" checked>
+    <label for="tab-active">Active Requests ({{ active_tickets.count|default:"0" }})</label>
+
+    <input type="radio" id="tab-resolved" name="dashboard-tabs">
+    <label for="tab-resolved">Resolved History</label>
+
+    {% if is_supervisor %}
+    <input type="radio" id="tab-team" name="dashboard-tabs">
+    <label for="tab-team">Team Management</label>
+    {% endif %}
+
+    <div class="tab-content content-active">
+        {% include "tickets/includes/ticket_table.html" with tickets=active_tickets show_actions=True %}
     </div>
 
-    <div class="dashboard-tabs">
-        <input type="radio" id="tab-active" name="dashboard-tabs" checked>
-        <label for="tab-active">Active Requests ({{ active_tickets.count|default:"0" }})</label>
+    <div class="tab-content content-resolved">
+        {% include "tickets/includes/ticket_table.html" with tickets=resolved_tickets show_actions=False %}
+    </div>
 
-        <input type="radio" id="tab-resolved" name="dashboard-tabs">
-        <input type="radio" id="tab-resolved" name="dashboard-tabs">
-        <label for="tab-resolved">Resolved History</label>
-
-        {% if is_supervisor %}
-        <input type="radio" id="tab-team" name="dashboard-tabs">
-        <label for="tab-team">Team Management</label>
-        {% endif %}
-
-        <div class="tab-content content-active">
-            {% include "tickets/includes/ticket_table.html" with tickets=active_tickets show_actions=True %}
-        </div>
-
-        <div class="tab-content content-resolved">
-            {% include "tickets/includes/ticket_table.html" with tickets=resolved_tickets show_actions=False %}
-        </div>
-
-        {% if is_supervisor %}
-        <div class="tab-content content-team">
-            <div class="supervisor-section">
-                <div class="section-header">
-                    <h2>Technician Invites</h2>
-                    <form action="{% url 'create_invite' %}" method="POST" class="invite-form">
-                        {% csrf_token %}
-                        <button type="submit" class="btn-toggle btn-invite">Generate New Invite</button>
-                    </form>
-                </div>
-
-                <div class="invite-list">
-                    {% for invite in active_invites %}
-                    <div class="invite-item">
-                        <code class="invite-code">{{ invite.code }}</code>
-                        <span class="invite-meta">Created by {{ invite.created_by.username }} on {{
-                            invite.created_at|date:"M d" }}</span>
-                    </div>
-                    {% empty %}
-                    <p class="empty-state">No active invites.</p>
-                    {% endfor %}
-                </div>
+    {% if is_supervisor %}
+    <div class="tab-content content-team">
+        <div class="supervisor-section">
+            <div class="section-header">
+                <h2>Technician Invites</h2>
+                <form action="{% url 'create_invite' %}" method="POST" class="invite-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-toggle btn-invite">Generate New Invite</button>
+                </form>
             </div>
 
-            <div class="supervisor-section">
-                <h2>Team Oversight</h2>
-                <div class="team-list">
-                    {% for member in team_members %}
-                    <div class="team-member">
-                        <div class="member-info">
-                            <span class="member-name">{{ member.username }}</span>
-                            {% if member.profile.is_on_shift %}
-                            <span class="badge on">Live</span>
-                            {% else %}
-                            <span class="badge off">Study Mode</span>
-                            {% endif %}
-                        </div>
-                        {% if member.is_active %}
-                        <form action="{% url 'offboard_technician' member.id %}" method="POST"
-                            onsubmit="return confirm('Are you sure you want to offboard {{ member.username }}?');">
-                            {% csrf_token %}
-                            <button type="submit" class="btn-toggle btn-offboard">Offboard</button>
-                        </form>
+            <div class="invite-list">
+                {% for invite in active_invites %}
+                <div class="invite-item">
+                    <code class="invite-code">{{ invite.code }}</code>
+                    <span class="invite-meta">Created by "{{ invite.created_by.username }}" on {{
+                        invite.created_at }}</span>
+                </div>
+                {% empty %}
+                <p class="empty-state">No active invites.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="supervisor-section">
+            <h2>Team Oversight</h2>
+            <div class="team-list">
+                {% for member in team_members %}
+                <div class="team-member">
+                    <div class="member-info">
+                        <span class="member-name">{{ member.username }}</span>
+                        {% if member.profile.is_on_shift %}
+                        <span class="badge on">Live</span>
                         {% else %}
-                        <span class="badge off">Offboarded</span>
+                        <span class="badge off">Study Mode</span>
                         {% endif %}
                     </div>
-                    {% empty %}
-                    <p>No other technicians found.</p>
-                    {% endfor %}
+                    {% if member.is_active %}
+                    <form action="{% url 'offboard_technician' member.id %}" method="POST"
+                        onsubmit="return confirm('Are you sure you want to offboard {{ member.username }}?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-toggle btn-offboard">Offboard</button>
+                    </form>
+                    {% else %}
+                    <span class="badge off">Offboarded</span>
+                    {% endif %}
                 </div>
+                {% empty %}
+                <p>No other technicians found.</p>
+                {% endfor %}
             </div>
         </div>
-        {% endif %}
     </div>
-    {% endblock %}
+    {% endif %}
+</div>
+{% endblock %}
 
-    {% block extra_css %}
-    <style>
-        /* Supervisor Styles */
-        .supervisor-section {
-            margin-top: 2rem;
-            background: white;
-            padding: 1.5rem;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-        }
+{% block extra_css %}
+<style>
+    /* Supervisor Styles */
+    .supervisor-section {
+        margin-top: 2rem;
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
 
-        .team-list {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 1rem;
-            margin-top: 1rem;
-        }
+    .team-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
 
-        .team-member {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-        }
+    .team-member {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+    }
 
-        .member-info {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
+    .member-info {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
 
-        .member-name {
-            font-weight: 600;
-            color: #1e293b;
-        }
+    .member-name {
+        font-weight: 600;
+        color: #1e293b;
+    }
 
-        .btn-offboard {
-            background: #ef4444;
-            color: white;
-            padding: 0.5rem 1rem;
-            font-size: 0.875rem;
-        }
+    .btn-offboard {
+        background: #ef4444;
+        color: white;
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+    }
 
-        .btn-offboard:hover {
-            background: #dc2626;
-        }
+    .btn-offboard:hover {
+        background: #dc2626;
+    }
 
-        /* Dashboard Specific Styles */
-        .dashboard-controls {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1.5rem;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-            margin-bottom: 2rem;
-        }
+    /* Dashboard Specific Styles */
+    .dashboard-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.5rem;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        margin-bottom: 2rem;
+    }
 
-        .badge {
-            font-weight: 600;
-            padding: 0.25rem 0.75rem;
-            border-radius: 999px;
-            font-size: 0.875rem;
-        }
+    .badge {
+        font-weight: 600;
+        padding: 0.25rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.875rem;
+    }
 
-        .badge.on {
-            background: #dcfce7;
-            color: #166534;
-        }
+    .badge.on {
+        background: #dcfce7;
+        color: #166534;
+    }
 
-        .badge.off {
-            background: #f1f5f9;
-            color: #64748b;
-        }
+    .badge.off {
+        background: #f1f5f9;
+        color: #64748b;
+    }
 
-        .btn-toggle {
-            padding: 0.75rem 1.5rem;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            border: none;
-            transition: all 0.2s;
-        }
+    .btn-toggle {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+        transition: all 0.2s;
+    }
 
-        .start-shift {
-            background: #22c55e;
-            color: white;
-        }
+    .start-shift {
+        background: #22c55e;
+        color: white;
+    }
 
-        .start-shift:hover {
-            background: #16a34a;
-        }
+    .start-shift:hover {
+        background: #16a34a;
+    }
 
-        .end-shift {
-            background: #ef4444;
-            color: white;
-        }
+    .end-shift {
+        background: #ef4444;
+        color: white;
+    }
 
-        .end-shift:hover {
-            background: #dc2626;
-        }
+    .end-shift:hover {
+        background: #dc2626;
+    }
 
-        /* Tabs */
-        .dashboard-tabs {
-            display: flex;
-            flex-wrap: wrap;
-        }
+    /* Tabs */
+    .dashboard-tabs {
+        display: flex;
+        flex-wrap: wrap;
+    }
 
-        .dashboard-tabs input[type="radio"] {
-            display: none;
-        }
+    .dashboard-tabs input[type="radio"] {
+        display: none;
+    }
 
-        .dashboard-tabs label {
-            padding: 1rem 1.5rem;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-bottom: none;
-            border-radius: 8px 8px 0 0;
-            margin-right: 0.5rem;
-            cursor: pointer;
-            font-weight: 600;
-            color: #64748b;
-        }
+    .dashboard-tabs label {
+        padding: 1rem 1.5rem;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-bottom: none;
+        border-radius: 8px 8px 0 0;
+        margin-right: 0.5rem;
+        cursor: pointer;
+        font-weight: 600;
+        color: #64748b;
+    }
 
-        .dashboard-tabs input:checked+label {
-            background: white;
-            color: var(--primary);
-            border-bottom: 2px solid white;
-            margin-bottom: -1px;
-            z-index: 10;
-        }
+    .dashboard-tabs input:checked+label {
+        background: white;
+        color: var(--primary);
+        border-bottom: 2px solid white;
+        margin-bottom: -1px;
+        z-index: 10;
+    }
 
-        .tab-content {
-            display: none;
-            width: 100%;
-            background: white;
-            border: 1px solid #e2e8f0;
-            border-radius: 0 8px 8px 8px;
-            padding: 1rem;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-        }
+    .tab-content {
+        display: none;
+        width: 100%;
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 0 8px 8px 8px;
+        padding: 1rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
 
-        #tab-active:checked~.content-active,
-        #tab-resolved:checked~.content-resolved,
-        #tab-team:checked~.content-team {
-            display: block;
-        }
+    #tab-active:checked~.content-active,
+    #tab-resolved:checked~.content-resolved,
+    #tab-team:checked~.content-team {
+        display: block;
+    }
 
-        .section-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1rem;
-        }
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
 
-        .invite-list {
-            display: grid;
-            gap: 0.5rem;
-        }
+    .invite-list {
+        display: grid;
+        gap: 0.5rem;
+    }
 
-        .invite-item {
-            background: #f8fafc;
-            padding: 0.75rem;
-            border-radius: 6px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+    .invite-item {
+        background: #f8fafc;
+        padding: 0.75rem;
+        border-radius: 6px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
 
-        .invite-code {
-            font-family: monospace;
-            font-size: 1.1em;
-            font-weight: bold;
-            color: #2563eb;
-        }
+    .invite-code {
+        font-family: monospace;
+        font-size: 1.1em;
+        font-weight: bold;
+        color: #2563eb;
+    }
 
-        .invite-meta {
-            font-size: 0.875rem;
-            color: #64748b;
-        }
+    .invite-meta {
+        font-size: 0.875rem;
+        color: #64748b;
+    }
 
-        .empty-state {
-            color: #64748b;
-            font-style: italic;
-        }
+    .empty-state {
+        color: #64748b;
+        font-style: italic;
+    }
 
-        .dashboard-actions {
-            display: flex;
-            gap: 1rem;
-        }
+    .dashboard-actions {
+        display: flex;
+        gap: 1rem;
+    }
 
-        .btn-invite {
-            background: #3b82f6;
-            color: white;
-        }
+    .btn-invite {
+        background: #3b82f6;
+        color: white;
+    }
 
-        .btn-invite:hover {
-            background: #2563eb;
-        }
-    </style>
-    {% endblock %}
+    .btn-invite:hover {
+        background: #2563eb;
+    }
+</style>
+{% endblock %}

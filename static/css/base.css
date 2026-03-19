@@ -276,18 +276,20 @@ textarea:focus {
 
 /* Logout Button Styling */
 .btn-logout {
-    background: none;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    color: white !important;
-    padding: 0.25rem 0.75rem;
-    border-radius: 4px;
+    background: white;
+    border: 1px solid #ef4444;
+    color: #ef4444 !important;
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
     cursor: pointer;
-    font-size: 0.9rem;
+    font-size: 0.875rem;
+    font-weight: 500;
     transition: all 0.2s;
     font-family: inherit;
 }
 
 .btn-logout:hover {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: white;
+    background: #fef2f2;
+    color: #dc2626 !important;
+    border-color: #dc2626;
 }

@@ -53,21 +53,14 @@ document.addEventListener('DOMContentLoaded', function () {
         // For now, we trust the backend to send raw text or we can simple-parse
         // But since we are just appending textContent for now in the original code:
         if (!isUser) {
-            msgDiv.innerHTML = text; // Allow HTML from backend (markdown rendered there? No, backend sends text)
-            // Wait, backend sends "response" which is text.
-            // If we want markdown on frontend we need a lib. 
-            // For now, let's keep textContent to be safe or innerHTML if we trust it.
-            // Original code used textContent. Let's stick to textContent for safety unless we have a markdown lib.
-            // Actually, backend template renders markdown. API returns JSON.
-            // We'll stick to textContent for now to match original behavior.
-            msgDiv.textContent = text;
+            if (typeof marked !== 'undefined' && typeof DOMPurify !== 'undefined') {
+                msgDiv.innerHTML = DOMPurify.sanitize(marked.parse(text));
+            } else {
+                msgDiv.innerHTML = text;
+            }
         } else {
             msgDiv.textContent = text;
         }
-
-        // Improve: Backend sends markdown, frontend should render it. 
-        // But we don't have a JS markdown lib loaded. 
-        // For now, just display text.
 
         messagesContainer.appendChild(msgDiv);
         messagesContainer.scrollTo({ top: messagesContainer.scrollHeight, behavior: 'smooth' });

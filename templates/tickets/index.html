@@ -10,15 +10,17 @@
         {% csrf_token %}
         <div class="form-group">
             <label for="workstation_id">Workstation ID</label>
-            <input type="text" name="workstation_id" id="workstation_id" placeholder="e.g. LAB-02-PC14" required>
+            <input type="text" name="workstation_id" id="workstation_id" placeholder="e.g. PC-14" required>
         </div>
         <div class="form-group">
             <label for="email">Campus Email</label>
-            <input type="email" name="email" id="email" value="{{ user.email }}" placeholder="student@campus.edu" required>
+            <input type="email" name="email" id="email" value="{{ user.email }}"
+                placeholder="stdntjhb025@student.wethinkcode.co.za" required>
         </div>
         <div class="form-group">
             <label for="description">Describe the issue</label>
-            <textarea name="description" id="description" rows="4" placeholder="Example: My monitor keeps flickering..." required></textarea>
+            <textarea name="description" id="description" rows="4" placeholder="Example: My monitor keeps flickering..."
+                required></textarea>
         </div>
         <button type="submit" class="btn-primary">Request Triage</button>
     </form>

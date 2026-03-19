@@ -34,7 +34,7 @@ class Ticket(models.Model):
     # Set null=True to allow the 'limited functionality' for logged-out students
     student_user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True, related_name='tickets')
     student_email = models.EmailField()
-    workstation_id = models.CharField(max_length=50, help_text="e.g., LAB-01-PC05")
+    workstation_id = models.CharField(max_length=50, help_text="e.g., PC-05")
 
     # Issue Details
     description = models.TextField()
