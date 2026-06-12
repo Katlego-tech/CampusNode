@@ -58,11 +58,11 @@ class SupervisorTest(TestCase):
         # Tech sees dashboard but no invite button
         self.client.login(username='tech', password='password')
         response = self.client.get(reverse('dashboard'))
-        self.assertNotContains(response, 'Generate Invite')
+        self.assertNotContains(response, 'Generate New Invite')
         self.assertNotContains(response, 'Team Oversight')
 
         # Supervisor sees everything
         self.client.login(username='super', password='password')
         response = self.client.get(reverse('dashboard'))
-        self.assertContains(response, 'Generate Invite')
+        self.assertContains(response, 'Generate New Invite')
         self.assertContains(response, 'Team Oversight')

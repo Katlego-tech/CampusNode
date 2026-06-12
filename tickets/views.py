@@ -47,6 +47,9 @@ async def submit_ticket(request):
         # 1. Non-blocking AI Triage via Ollama
         brain = CampusBrain()
         ai_text, _ = await brain.triage_issue_async(description, workstation)
+        
+        user_id = user_instance.id if user_instance else "None"
+        ai_text = f"User Report ID: {user_id}\n\nWorkstation ID: {workstation}\n\n{ai_text}"
 
         # 2. Check Shift Status (Wrapped)
         # If any tech is on shift, bypass AI auto-handling status (but keep AI response)

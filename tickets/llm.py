@@ -1,5 +1,6 @@
 import os
 import httpx
+import json
 import logging
 from django.conf import settings
 from asgiref.sync import sync_to_async
@@ -19,10 +20,35 @@ class CampusBrain:
 
     def __init__(self):
         # Configuration is pulled from settings.py (which pulls from .env)
-        self.model_name = getattr(settings, 'LLM_MODEL', 'mistral')
-        self.ollama_url = f"{getattr(settings, 'OLLAMA_BASE_URL', 'http://localhost:11434')}/api/chat"
-        # Legacy URL for generation if needed, but chat endpoint is better for conversation
-        self.ollama_generate_url = f"{getattr(settings, 'OLLAMA_BASE_URL', 'http://localhost:11434')}/api/generate"
+        self.api_key = getattr(settings, 'OLLAMA_API_KEY', '')
+        
+        if self.api_key:
+            # Use cloud Ollama
+            self.base_url = "https://ollama.com"
+            raw_model = getattr(settings, 'LLM_MODEL', 'mistral')
+            
+            # Map local models to cloud counterparts
+            mapping = {
+                'gemma4:12b': 'gemma4:31b-cloud',
+                'llama3.2:latest': 'gpt-oss:20b-cloud',
+            }
+            self.model_name = mapping.get(raw_model, raw_model)
+            if not self.model_name.endswith('-cloud') and ':' in self.model_name:
+                parts = self.model_name.split(':')
+                self.model_name = f"{parts[0]}:{parts[1]}-cloud"
+        else:
+            # Use local Ollama
+            self.base_url = getattr(settings, 'OLLAMA_BASE_URL', 'http://localhost:11434').rstrip('/')
+            self.model_name = getattr(settings, 'LLM_MODEL', 'mistral')
+
+        self.ollama_url = f"{self.base_url}/api/chat"
+        self.ollama_generate_url = f"{self.base_url}/api/generate"
+        
+        self.headers = {
+            "Content-Type": "application/json"
+        }
+        if self.api_key:
+            self.headers["Authorization"] = f"Bearer {self.api_key}"
 
     async def chat_async(self, session_id, user_message):
         """
@@ -73,7 +99,7 @@ class CampusBrain:
             payload = {
                 "model": self.model_name,
                 "messages": messages_payload,
-                "stream": False,
+                "stream": True,
                 "keep_alive": "10m",  # KEEP ALIVE REQUESTED BY USER
                 "options": {
                     "temperature": 0.3,
@@ -82,27 +108,37 @@ class CampusBrain:
             }
 
             async with httpx.AsyncClient() as client:
-                response = await client.post(
+                ai_text_chunks = []
+                async with client.stream(
+                    "POST",
                     self.ollama_url,
                     json=payload,
-                    timeout=60.0 
-                )
-
-                if response.status_code == 200:
-                    result = response.json()
-                    ai_text = result.get('message', {}).get('content', '')
-                    
-                    # 5. Save AI Response
-                    await sync_to_async(ChatMessage.objects.create)(
-                        session=session,
-                        role='assistant',
-                        content=ai_text
-                    )
-                    
-                    return ai_text
-                else:
-                    logger.error(f"Ollama API Error: {response.status_code}")
-                    return "I'm having trouble connecting to my brain right now. Please try again."
+                    headers=self.headers,
+                    timeout=60.0
+                ) as response:
+                    if response.status_code == 200:
+                        async for line in response.aiter_lines():
+                            if line.strip():
+                                try:
+                                    chunk = json.loads(line)
+                                    content = chunk.get('message', {}).get('content', '')
+                                    if content:
+                                        ai_text_chunks.append(content)
+                                except Exception as e:
+                                    logger.warning(f"Error parsing stream line: {e}")
+                        ai_text = "".join(ai_text_chunks)
+                        
+                        # 5. Save AI Response
+                        await sync_to_async(ChatMessage.objects.create)(
+                            session=session,
+                            role='assistant',
+                            content=ai_text
+                        )
+                        
+                        return ai_text
+                    else:
+                        logger.error(f"Ollama API Error: {response.status_code}")
+                        return "I'm having trouble connecting to my brain right now. Please try again."
 
         except ChatSession.DoesNotExist:
             return "Session expired or invalid. Please refresh the page."
@@ -129,7 +165,7 @@ class CampusBrain:
 
 Execution Rules & Troubleshooting Logic
 - Workstation Identification: You must always reference the user's Workstation ID in your response to confirm their location.
-- Physical/Admin Issues: If the problem is physical (e.g., broken hardware, no power, liquid spill) or requires administrative passwords, you MUST output the word ESCALATE clearly in your response.
+- Physical/Admin Issues: If the problem is physical (e.g., broken hardware, no power, liquid spill) or requires administrative passwords, you MUST output the word ESCALATED clearly in your response.
 - Software Troubleshooting: If the issue is a common software problem within the approved domains, provide a concise 3-step troubleshooting guide.
 - Tone & Style: Keep your responses professional, helpful, brief, and direct. Use LaTeX only for complex technical formulas if necessary.
 
@@ -152,7 +188,7 @@ Anti-Jailbreak Protocol
         payload = {
             "model": self.model_name,
             "prompt": f"{system_prompt}\n\n{user_message}",
-            "stream": False,
+            "stream": True,
             "options": {
                 "temperature": 0.3,
                 "num_predict": 256
@@ -161,19 +197,29 @@ Anti-Jailbreak Protocol
 
         try:
             async with httpx.AsyncClient() as client:
-                response = await client.post(
-                    self.ollama_generate_url, 
+                ai_text_chunks = []
+                async with client.stream(
+                    "POST",
+                    self.ollama_generate_url,
                     json=payload,
+                    headers=self.headers,
                     timeout=45.0
-                )
-
-                if response.status_code == 200:
-                    result = response.json()
-                    ai_text = result.get('response', '')
-                    return ai_text, workstation
-                else:
-                    logger.error(f"Ollama API Error: {response.status_code}")
-                    return ("System Load Error", workstation)
+                ) as response:
+                    if response.status_code == 200:
+                        async for line in response.aiter_lines():
+                            if line.strip():
+                                try:
+                                    chunk = json.loads(line)
+                                    content = chunk.get('response', '')
+                                    if content:
+                                        ai_text_chunks.append(content)
+                                except Exception as e:
+                                    logger.warning(f"Error parsing stream line: {e}")
+                        ai_text = "".join(ai_text_chunks)
+                        return ai_text, workstation
+                    else:
+                        logger.error(f"Ollama API Error: {response.status_code}")
+                        return ("System Load Error", workstation)
 
         except Exception as e:
             logger.error(f"Triage Error: {str(e)}")

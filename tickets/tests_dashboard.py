@@ -10,9 +10,10 @@ class DashboardTest(TestCase):
         self.password = 'password'
         self.user = User.objects.create_user(username=self.username, password=self.password)
         
-        # Make user a technician
+        # Make user a technician and supervisor
         tech_group, _ = Group.objects.get_or_create(name='Technicians')
-        self.user.groups.add(tech_group)
+        sup_group, _ = Group.objects.get_or_create(name='Supervisors')
+        self.user.groups.add(tech_group, sup_group)
         self.user.save()
         
         # Ensure profile exists (handled by signals but good to be sure)
@@ -23,7 +24,7 @@ class DashboardTest(TestCase):
         self.client.login(username=self.username, password=self.password)
         response = self.client.get(reverse('dashboard'))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Generate Invite')
+        self.assertContains(response, 'Generate New Invite')
         # Check for form action
         self.assertContains(response, 'action="/generate-invite/"') 
 
